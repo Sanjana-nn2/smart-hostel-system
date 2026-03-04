@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Smart Hostel System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Complaint Analytics</h1>
+        
+        <div class="navbar">
+            <a href="/admin">← Back to Dashboard</a>
+            <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+
+        {% if data %}
+            <div class="stats-grid">
+                {% for category, count in data %}
+                    <div class="stat-card">
+                        <div class="stat-value">{{ count }}</div>
+                        <div class="stat-label">{{ category }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <h2>Complaints by Category</h2>
+                <canvas id="chart" style="max-height: 400px;"></canvas>
+            </div>
+
+            <script>
+                fetch('/analytics?format=json')
+                    .then(response => response.json())
+                    .then(data => {
+                        const ctx = document.getElementById('chart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: data.categories,
+                                datasets: [{
+                                    label: 'Number of Complaints',
+                                    data: data.counts,
+                                    backgroundColor: [
+                                        'rgba(99, 102, 241, 0.8)',
+                                        'rgba(139, 92, 246, 0.8)',
+                                        'rgba(16, 185, 129, 0.8)',
+                                        'rgba(245, 158, 11, 0.8)'
+                                    ],
+                                    borderColor: [
+                                        'rgba(99, 102, 241, 1)',
+                                        'rgba(139, 92, 246, 1)',
+                                        'rgba(16, 185, 129, 1)',
+                                        'rgba(245, 158, 11, 1)'
+                                    ],
+                                    borderWidth: 2,
+                                    borderRadius: 8,
+                                    borderSkipped: false,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                        padding: 12,
+                                        titleFont: {
+                                            size: 14,
+                                            weight: 'bold'
+                                        },
+                                        bodyFont: {
+                                            size: 13
+                                        },
+                                        cornerRadius: 8
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            stepSize: 1
+                                        },
+                                        grid: {
+                                            color: 'rgba(0, 0, 0, 0.05)'
+                                        }
+                                    },
+                                    x: {
+                                        grid: {
+                                            display: false
+                                        }
+                                    }
+                                },
+                                animation: {
+                                    duration: 1500,
+                                    easing: 'easeInOutQuart'
+                                }
+                            }
+                        });
+                    });
+            </script>
+        {% else %}
+            <div class="card empty-state">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <h3>No Data Available</h3>
+                <p>There are no complaints to analyze yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

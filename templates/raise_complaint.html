@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raise Complaint - Smart Hostel System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Raise a Complaint</h1>
+        
+        <div class="navbar">
+            <a href="/student">← Back to Dashboard</a>
+            <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+
+        <div class="card">
+            <form method="POST" enctype="multipart/form-data">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="Food">Food</option>
+                    <option value="Water">Water</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Cleanliness">Cleanliness</option>
+                </select>
+
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" required placeholder="Describe your complaint in detail..."></textarea>
+
+                <label for="image">Upload Image (Optional)</label>
+                <input type="file" id="image" name="image" accept="image/*">
+                <small style="color: var(--gray); margin-top: 5px; display: block;">
+                    Supported formats: PNG, JPG, JPEG, GIF, WEBP (Max 16MB)
+                </small>
+
+                <button type="submit" style="margin-top: 20px;">Submit Complaint</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

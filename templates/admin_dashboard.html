@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Hostel System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        
+        <div class="navbar">
+            <div>
+                <strong>Welcome, {{ session.username }}!</strong>
+            </div>
+            <div>
+                <a href="/analytics" class="btn">View Analytics</a>
+                <a href="/logout" class="btn btn-secondary" style="margin-left: 10px;">Logout</a>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <a href="/admin" class="filter-btn {% if not current_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+                <a href="/admin?category={{ cat }}" 
+                   class="filter-btn {% if current_category == cat %}active{% endif %}">
+                    {{ cat }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if complaints %}
+            <h2>All Complaints ({{ complaints|length }})</h2>
+            {% for complaint in complaints %}
+                <div class="card complaint-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+                        <div style="flex: 1;">
+                            <h3 style="color: var(--primary); margin-bottom: 10px;">{{ complaint.category }}</h3>
+                            <p style="color: var(--gray); margin-bottom: 15px; line-height: 1.6;">{{ complaint.description }}</p>
+                            <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 5px;">
+                                <strong>Submitted by:</strong> {{ complaint.user.username if complaint.user else 'Unknown' }}
+                            </p>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                <strong>Date:</strong> {{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                            </p>
+                        </div>
+                        <div style="min-width: 200px;">
+                            <form method="POST" action="/update/{{ complaint.id }}" style="display: flex; gap: 10px; align-items: center;">
+                                <select name="status" style="flex: 1; padding: 8px;">
+                                    <option value="Pending" {% if complaint.status == "Pending" %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if complaint.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                                    <option value="Resolved" {% if complaint.status == "Resolved" %}selected{% endif %}>Resolved</option>
+                                </select>
+                                <button type="submit" style="padding: 8px 16px; margin: 0;">Update</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    {% if complaint.image_path %}
+                        <img src="{{ url_for('static', filename='uploads/' + complaint.image_path) }}" 
+                             alt="Complaint Image" 
+                             class="complaint-image"
+                             style="max-width: 400px;">
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card empty-state">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3>No Complaints Found</h3>
+                <p>{% if current_category %}No complaints found for category "{{ current_category }}".{% else %}No complaints have been raised yet.{% endif %}</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
